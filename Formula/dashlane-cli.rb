@@ -14,7 +14,7 @@ class DashlaneCli < Formula
 
   option "with-corepack", "Use yarn from corepack instead of installing it"
 
-  depends_on "node@22" => :build
+  depends_on "node@24" => :build
 
   # Needed for node-gyp packages
   depends_on "python" => :build
@@ -29,15 +29,15 @@ class DashlaneCli < Formula
   end
 
   def install
-    ENV["COMMIT_HASH"] = "c377153edeacd7a328204fd73cad8a825f228cc3"
+    ENV["COMMIT_HASH"] = "10496410c63e64e19f09f38e38aa0c43156772e1"
     Language::Node.setup_npm_environment
     platform = OS.linux? ? "linux" : "macos"
     system "yarn", "set", "version", "4.5.1"
     system "yarn", "install", "--frozen-lockfile"
     system "yarn", "run", "build"
     system "yarn", "workspaces", "focus", "--production"
-    system "yarn", "dlx", "@yao-pkg/pkg@6.1.1", "./dist",
-      "-t", "node22-#{platform}-#{Hardware::CPU.arch}", "-o", "bin/dcli",
+    system "yarn", "dlx", "@yao-pkg/pkg@6.25.0", "./dist",
+      "-t", "node24-#{platform}-#{Hardware::CPU.arch}", "-o", "bin/dcli",
       "--no-bytecode", "--public", "--public-packages", "tslib,thirty-two,node-hkdf-sync,vows"
     bin.install "bin/dcli"
   end
