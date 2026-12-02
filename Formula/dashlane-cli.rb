@@ -35,6 +35,11 @@ class DashlaneCli < Formula
     system "yarn", "set", "version", "4.5.1"
     system "yarn", "install", "--frozen-lockfile"
     system "yarn", "run", "build"
+    # playwright-core loads browsers.json via a computed path that pkg can't detect,
+    # so register it explicitly as a pkg asset (paths are relative to dist/)
+    dist_pkg = JSON.parse(File.read("dist/package.json"))
+    dist_pkg["pkg"]["assets"] << "../node_modules/playwright-core/browsers.json"
+    File.write("dist/package.json", JSON.pretty_generate(dist_pkg))
     system "yarn", "workspaces", "focus", "--production"
     system "yarn", "dlx", "@yao-pkg/pkg@6.25.0", "./dist",
       "-t", "node24-#{platform}-#{Hardware::CPU.arch}", "-o", "bin/dcli",
