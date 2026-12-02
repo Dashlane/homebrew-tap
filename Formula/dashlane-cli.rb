@@ -3,8 +3,8 @@ require "language/node"
 class DashlaneCli < Formula
   desc "Command-line interface for Dashlane"
   homepage "https://dashlane.com"
-  url "https://github.com/Dashlane/dashlane-cli/archive/refs/tags/v6.2642.0.tar.gz"
-  sha256 "8bee6b11fa870d169fde14b8eb3ccc31bc4d970eee5df716354343191680d7d8"
+  url "https://github.com/Dashlane/dashlane-cli/archive/refs/tags/v6.2649.1.tar.gz"
+  sha256 "50834d7973457d30679ab217aec83d15cd33eb8c762eeafa38217230373b0663"
   license "Apache-2.0"
 
   livecheck do
