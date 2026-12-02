@@ -34,6 +34,12 @@ class DashlaneCli < Formula
     platform = OS.linux? ? "linux" : "macos"
     system "yarn", "set", "version", "4.5.1"
     system "yarn", "install", "--frozen-lockfile"
+    # pkg's Node binaries are built without the inspector module; playwright-core only
+    # uses it for inspector.url() (debugger detection), so fall back to a stub
+    inreplace "node_modules/playwright-core/lib/coreBundle.js",
+      'inspector = __toESM(require("inspector"));',
+      'inspector = __toESM((() => { try { return require("inspector"); } ' \
+      "catch { return { url: () => undefined }; } })());"
     system "yarn", "run", "build"
     # playwright-core loads browsers.json via a computed path that pkg can't detect,
     # so register it explicitly as a pkg asset (paths are relative to dist/)
