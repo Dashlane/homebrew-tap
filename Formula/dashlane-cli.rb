@@ -3,8 +3,8 @@ require "language/node"
 class DashlaneCli < Formula
   desc "Command-line interface for Dashlane"
   homepage "https://dashlane.com"
-  url "https://github.com/Dashlane/dashlane-cli/archive/refs/tags/v6.2649.1.tar.gz"
-  sha256 "50834d7973457d30679ab217aec83d15cd33eb8c762eeafa38217230373b0663"
+  url "https://github.com/Dashlane/dashlane-cli/archive/refs/tags/v6.2652.0.tar.gz"
+  sha256 "20ad12e9eb34a8b3d5ee536ffe324b6b5d4395535c90995f61da6694e23be154"
   license "Apache-2.0"
 
   livecheck do
@@ -34,18 +34,7 @@ class DashlaneCli < Formula
     platform = OS.linux? ? "linux" : "macos"
     system "yarn", "set", "version", "4.5.1"
     system "yarn", "install", "--frozen-lockfile"
-    # pkg's Node binaries are built without the inspector module; playwright-core only
-    # uses it for inspector.url() (debugger detection), so fall back to a stub
-    inreplace "node_modules/playwright-core/lib/coreBundle.js",
-      'inspector = __toESM(require("inspector"));',
-      'inspector = __toESM((() => { try { return require("inspector"); } ' \
-      "catch { return { url: () => undefined }; } })());"
     system "yarn", "run", "build"
-    # playwright-core loads browsers.json via a computed path that pkg can't detect,
-    # so register it explicitly as a pkg asset (paths are relative to dist/)
-    dist_pkg = JSON.parse(File.read("dist/package.json"))
-    dist_pkg["pkg"]["assets"] << "../node_modules/playwright-core/browsers.json"
-    File.write("dist/package.json", JSON.pretty_generate(dist_pkg))
     system "yarn", "workspaces", "focus", "--production"
     system "yarn", "dlx", "@yao-pkg/pkg@6.25.0", "./dist",
       "-t", "node24-#{platform}-#{Hardware::CPU.arch}", "-o", "bin/dcli",
